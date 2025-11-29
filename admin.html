@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <h1>Book Management Page</h1>
+        <div class="controls">
+            <form id="bookForm">
+                <input type="text" id="title" placeholder="Book Title" required>
+                <input type="text" id="author" placeholder="Author" required>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Fiction">Fiction</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Technical">Technical</option>
+                </select>
+                <button type="submit">Add Book</button>
+            </form>
+            <div class="sort-filter">
+                <button id="sortBtn">Sort by Title A → Z</button>
+                <select id="filterCategory">
+                    <option value="All">All</option>
+                    <option value="Fiction">Fiction</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Technical">Technical</option>
+                </select>
+            </div>
+        </div>
+        <div id="booksGrid" class="grid-container"></div>
+    </div>
+    <script>
+        const books = [];
+        let sortAsc = true;
+
+        const form = document.getElementById('bookForm');
+        const booksGrid = document.getElementById('booksGrid');
+        const sortBtn = document.getElementById('sortBtn');
+        const filterCategory = document.getElementById('filterCategory');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const author = document.getElementById('author').value;
+            const category = document.getElementById('category').value;
+            const book = {
+                title,
+                author,
+                category,
+                imageUrl: "https://m.media-amazon.com/images/I/71ZB18P3inL._SY522_.jpg"
+            };
+            books.push(book);
+            form.reset();
+            renderBooks();
+        });
+
+        sortBtn.addEventListener('click', function() {
+            books.sort((a,b) => sortAsc ? a.title.localeCompare(b.title) : b.title.localeCompare(a.title));
+            sortAsc = !sortAsc;
+            sortBtn.textContent = sortAsc ? "Sort by Title A → Z" : "Sort by Title Z → A";
+            renderBooks();
+        });
+
+        filterCategory.addEventListener('change', renderBooks);
+
+        function renderBooks() {
+            booksGrid.innerHTML = '';
+            const selectedCategory = filterCategory.value;
+            const filteredBooks = selectedCategory === 'All' ? books : books.filter(b => b.category === selectedCategory);
+            filteredBooks.forEach((book, index) => {
+                const card = document.createElement('div');
+                card.className = 'book-card';
+                card.innerHTML = `
+                    <img src="${book.imageUrl}" alt="Book">
+                    <h3>${book.title}</h3>
+                    <p>${book.author}</p>
+                    <p>${book.category}</p>
+                    <button onclick="deleteBook(${index})">Delete</button>
+                `;
+                booksGrid.appendChild(card);
+            });
+        }
+
+        function deleteBook(index) {
+            books.splice(index, 1);
+            renderBooks();
+        }
+    </script>
+</body>
+</html>
